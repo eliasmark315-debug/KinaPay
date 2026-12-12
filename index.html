@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinaPay | PNG Storefront & Live Inventory</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #0f6b4e;
+      --primary-dark: #0a4d38;
+      --accent: #e09f3e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .brand h1 { font-size: 1.4rem; letter-spacing: -0.5px; }
+    .brand p { font-size: 0.85rem; opacity: 0.9; }
+
+    .view-switcher { display: flex; gap: 0.5rem; }
+    .view-btn {
+      padding: 0.55rem 1rem;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: transparent;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .view-btn.active {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .category-nav {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .cat-tab {
+      white-space: nowrap;
+      padding: 0.5rem 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: 0.15s;
+    }
+    .cat-tab:hover { border-color: var(--primary); }
+    .cat-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .shop-grid { grid-template-columns: 1fr; }
+    }
+
+    .category-header {
+      background: var(--surface);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .category-header h2 { font-size: 1.2rem; }
+    .category-header span { font-size: 0.85rem; color: var(--muted); }
+
+    .search-input {
+      padding: 0.5rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      min-width: 210px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s;
+    }
+    .product-card:hover { transform: translateY(-2px); }
+    .product-emoji { font-size: 2.2rem; margin-bottom: 0.4rem; }
+    .product-cat-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .product-title { font-weight: 700; font-size: 1rem; margin: 0.2rem 0; }
+    .product-price { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; }
+
+    .stock-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+    }
+    .stock-in { background: #dcfce7; color: #166534; }
+    .stock-low { background: #fef3c7; color: #92400e; }
+    .stock-out { background: #fee2e2; color: #991b1b; }
+
+    .btn {
+      padding: 0.55rem 0.9rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .cart-controls { display: flex; align-items: center; gap: 0.4rem; }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin: 1rem 0;
+      padding-top: 0.5rem;
+    }
+
+    .form-group { margin-bottom: 0.85rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .radio-box {
+      border: 1px solid var(--border);
+      padding: 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .notice {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 0.65rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0.85rem 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .stat-card h4 { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+    .stat-card p { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 0.25rem; }
+
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .admin-tab {
+      padding: 0.5rem 1rem;
+      background: none;
+      border: none;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .admin-tab.active { background: var(--primary); color: #fff; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.65rem; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 600; }
+
+    .add-product-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>KinaPay · PNG Storefront</h1>
+    <p>Shop local · Pay in kina (PGK) · Live Inventory</p>
+  </div>
+  <div class="view-switcher">
+    <button class="view-btn active" id="btnShopView" onclick="switchMainView('shop')">Customer Shop</button>
+    <button class="view-btn" id="btnOwnerView" onclick="switchMainView('owner')">Owner Dashboard</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== CUSTOMER SHOP VIEW ==================== -->
+  <section id="shopView">
+    <nav class="category-nav" id="categoryNav"></nav>
+
+    <div class="shop-grid">
+      <div>
+        <div class="category-header">
+          <div>
+            <h2 id="currentCategoryTitle">All Products</h2>
+            <span id="currentCategorySubtitle">Browse available items across all departments</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <input type="text" id="shopSearchInput" class="search-input" placeholder="Search products..." oninput="renderShopProducts()" />
+            <span id="categoryItemCount">0 items</span>
+          </div>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+
+      <aside class="card">
+        <h3>Your Cart & Checkout</h3>
+        <div id="cartItems" style="margin-top: 0.75rem;">
+          <p style="color: var(--muted); font-size: 0.9rem;">Your cart is empty. Add a product to begin.</p>
+        </div>
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotal">K0.00</span>
+        </div>
+
+        <form id="checkoutForm" onsubmit="submitOrder(event)">
+          <div class="form-group">
+            <label for="custName">Full Name *</label>
+            <input type="text" id="custName" required placeholder="e.g., John Kila" />
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Mobile Phone Number *</label>
+            <input type="tel" id="custPhone" required placeholder="e.g., +675 7XXXXXXX" />
+          </div>
+          <div class="form-group">
+            <label for="custMessage">Message to Business (Optional)</label>
+            <input type="text" id="custMessage" placeholder="Delivery note or pickup time" />
+          </div>
+
+          <div class="form-group">
+            <label>Payment Method</label>
+            <div class="radio-box">
+              <label style="display:flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer;">
+                <input type="radio" name="payMethod" value="Bank transfer" checked style="width:auto;" />
+                <strong>Bank Transfer (BSP)</strong>
+              </label>
+              <p style="color:var(--muted); font-size:0.78rem; margin-top:0.25rem;">
+                BSP transfer to the business account; manual verification unless an approved bank feed is connected.
+              </p>
+            </div>
+            <div class="radio-box">
+              <label style="display:flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer;">
+                <input type="radio" name="payMethod" value="Card payment" style="width:auto;" />
+                <strong>Card Payment</strong>
+              </label>
+              <p style="color:var(--muted); font-size:0.78rem; margin-top:0.25rem;">
+                Redirect to a BSP-approved hosted card checkout when merchant credentials are configured.
+              </p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label style="display:flex; align-items:flex-start; gap:0.5rem; font-weight:400; font-size:0.82rem; cursor:pointer;">
+              <input type="checkbox" id="shareLocation" style="width:auto; margin-top:0.2rem;" />
+              <span>I agree to share my device location with the business for this order (Optional).</span>
+            </label>
+          </div>
+
+          <div class="notice">
+            KinaPay demo: this website cannot debit an account, process cards or confirm a bank credit. Do not enter card numbers, CVV, PINs or bank passwords.
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submitOrderBtn" disabled>Submit Order & Payment Request</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== OWNER DASHBOARD VIEW ==================== -->
+  <section id="ownerView" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+      <div>
+        <h2>Owner Dashboard</h2>
+        <p style="color:var(--muted); font-size:0.9rem;">Orders, live stock control, and incoming-payment reconciliation.</p>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset Demo Data</button>
+        <button class="btn btn-outline" onclick="switchMainView('shop')">← Back to Shop</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h4>Total Orders</h4>
+        <p id="statOrders">0</p>
+      </div>
+      <div class="stat-card">
+        <h4>Pending Requests</h4>
+        <p id="statPending">0</p>
+      </div>
+      <div class="stat-card">
+        <h4>Verified Receipts</h4>
+        <p id="statVerified">0</p>
+      </div>
+      <div class="stat-card">
+        <h4>Verified Total</h4>
+        <p id="statTotalKina">K0.00</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('products', this)">Products & Stock</button>
+        <button class="admin-tab" onclick="switchAdminTab('payments', this)">Incoming Payments</button>
+        <button class="admin-tab" onclick="switchAdminTab('customers', this)">Customers</button>
+        <button class="admin-tab" onclick="switchAdminTab('settings', this)">Business Setup</button>
+      </div>
+
+      <!-- TAB 1: PRODUCTS & STOCK -->
+      <div id="adminTabProducts">
+        <h3 style="margin-bottom:0.75rem;">Add New Product to Category</h3>
+        <form class="add-product-form" onsubmit="addNewProduct(event)">
+          <div class="form-group" style="margin:0;">
+            <label for="newProdCategory">Category *</label>
+            <select id="newProdCategory" required></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="newProdName">Product Name *</label>
+            <input type="text" id="newProdName" required placeholder="e.g., Trukai Rice 1kg" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="newProdPrice">Price (PGK) *</label>
+            <input type="number" id="newProdPrice" step="0.01" min="0.10" required placeholder="5.50" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="newProdStock">Initial Stock Qty *</label>
+            <input type="number" id="newProdStock" min="0" required placeholder="25" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="newProdEmoji">Emoji</label>
+            <input type="text" id="newProdEmoji" placeholder="🥤" maxlength="4" />
+          </div>
+          <button type="submit" class="btn btn-primary">Add Product</button>
+        </form>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          <h3>Manage Inventory by Category</h3>
+          <select id="adminCategoryFilter" onchange="renderAdminProducts()" style="padding:0.4rem; border-radius:6px; border:1px solid var(--border);">
+            <option value="All">All Categories</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Price (PGK)</th>
+                <th>Current Stock</th>
+                <th>Quick Stock Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: INCOMING PAYMENTS -->
+      <div id="adminTabPayments" class="hidden">
+        <div class="notice">
+          <strong>Bank credit alerts:</strong> Live alerts require BSP to provide an approved merchant/API/webhook or account transaction feed. Never share your BSP login or OTP.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Customer</th>
+                <th>Items Ordered</th>
+                <th>Method</th>
+                <th>Amount</th>
+                <th>State</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTable">
+              <tr><td colspan="7" style="color:var(--muted); text-align:center;">No orders submitted yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: CUSTOMERS -->
+      <div id="adminTabCustomers" class="hidden">
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.75rem;">
+          Customer records are created when a customer submits an order. Keep access restricted to authorised staff.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Orders</th>
+                <th>Latest Message</th>
+                <th>Location</th>
+              </tr>
+            </thead>
+            <tbody id="adminCustomersTable">
+              <tr><td colspan="6" style="color:var(--muted); text-align:center;">No customer records yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: BUSINESS SETUP -->
+      <div id="adminTabSettings" class="hidden">
+        <h3 style="margin-bottom:0.75rem;">BSP Receiving Account & Alerts</h3>
+        <div style="max-width:500px;">
+          <div class="form-group">
+            <label for="bizName">Business Account Name</label>
+            <input type="text" id="bizName" placeholder="e.g., PNG Local Mart Ltd" />
+          </div>
+          <div class="form-group">
+            <label for="bspAccount">BSP Account Number</label>
+            <input type="text" id="bspAccount" placeholder="e.g., 700XXXXXXX" />
+          </div>
+          <div class="form-group">
+            <label for="ownerSms">Owner SMS Destination</label>
+            <input type="text" id="ownerSms" value="+675 71970615" />
+          </div>
+          <div class="form-group">
+            <label for="waNumber">WhatsApp Customer Contact</label>
+            <input type="text" id="waNumber" value="+675 71970615" />
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  KinaPay preview build · Inventory & orders save automatically in your browser storage. Not connected to BSP or WhatsApp.
+</footer>
+
+<script>
+  const CATEGORIES = [
+    "Soft Drinks",
+    "Vegetables",
+    "Tinned Fish",
+    "Biscuits",
+    "Noodles",
+    "Sugar",
+    "Flour",
+    "Soap & Detergent",
+    "Bakery Food",
+    "Sweets"
+  ];
+
+  const DEFAULT_PRODUCTS = [
+    { id: 1, category: "Soft Drinks", name: "Coca-Cola 330ml Can", price: 4.50, stock: 36, emoji: "🥤" },
+    { id: 2, category: "Soft Drinks", name: "Sprite 500ml Bottle", price: 5.50, stock: 24, emoji: "🍋" },
+    { id: 3, category: "Soft Drinks", name: "Fanta Orange 330ml", price: 4.50, stock: 18, emoji: "🍊" },
+    { id: 4, category: "Soft Drinks", name: "Bu Energy Drink 250ml", price: 4.00, stock: 5, emoji: "⚡" },
+    { id: 5, category: "Vegetables", name: "Highland Kaukau (1kg)", price: 6.00, stock: 20, emoji: "🍠" },
+    { id: 6, category: "Vegetables", name: "Fresh Aibika Greens (Bundle)", price: 3.00, stock: 15, emoji: "🥬" },
+    { id: 7, category: "Vegetables", name: "Ripe Tomatoes (500g)", price: 5.50, stock: 12, emoji: "🍅" },
+    { id: 8, category: "Tinned Fish", name: "Best Buy Mackerel 425g", price: 7.50, stock: 40, emoji: "🐟" },
+    { id: 9, category: "Tinned Fish", name: "Diana Tuna Flakes 185g", price: 5.20, stock: 28, emoji: "🥫" },
+    { id: 10, category: "Biscuits", name: "Snax Crackers (Pack)", price: 2.50, stock: 50, emoji: "🍘" },
+    { id: 11, category: "Biscuits", name: "Paradise Cream Biscuits", price: 3.50, stock: 30, emoji: "🍪" },
+    { id: 12, category: "Noodles", name: "Maggi 2-Minute Chicken Noodles", price: 2.20, stock: 65, emoji: "🍜" },
+    { id: 13, category: "Noodles", name: "Wai Wai Instant Noodles", price: 2.00, stock: 45, emoji: "🥡" },
+    { id: 14, category: "Sugar", name: "Ramu Brown Sugar 1kg", price: 6.80, stock: 22, emoji: "🟤" },
+    { id: 15, category: "Sugar", name: "Ramu Sugar 500g", price: 3.60, stock: 30, emoji: "🍚" },
+    { id: 16, category: "Flour", name: "Flame Plain Flour 1kg", price: 5.90, stock: 25, emoji: "🌾" },
+    { id: 17, category: "Flour", name: "Flame Self-Raising Flour 1kg", price: 6.40, stock: 14, emoji: "🥡" },
+    { id: 18, category: "Soap & Detergent", name: "Protex Bath Soap Bar", price: 4.20, stock: 32, emoji: "🧼" },
+    { id: 19, category: "Soap & Detergent", name: "Cold Power Washing Powder 500g", price: 9.50, stock: 16, emoji: "🧺" },
+    { id: 20, category: "Bakery Food", name: "Fresh White Sliced Loaf", price: 6.50, stock: 10, emoji: "🍞" },
+    { id: 21, category: "Bakery Food", name: "Butter Cream Buns (4 Pack)", price: 5.00, stock: 8, emoji: "🥐" },
+    { id: 22, category: "Sweets", name: "Assorted Fruit Lollies Pack", price: 3.00, stock: 40, emoji: "🍬" },
+    { id: 23, category: "Sweets", name: "Milk Chocolate Bar 50g", price: 4.50, stock: 19, emoji: "🍫" }
+  ];
+
+  const STORAGE_KEYS = {
+    PRODUCTS: "kinapay_products_v1",
+    ORDERS: "kinapay_orders_v1",
+    CUSTOMERS: "kinapay_customers_v1",
+    SETTINGS: "kinapay_settings_v1"
+  };
+
+  let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS)) || JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  let orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || [];
+  let customers = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMERS)) || {};
+  let activeCategory = "All";
+  let cart = [];
+
+  function persistState() {
+    localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
+  }
+
+  function init() {
+    populateCategoryDropdowns();
+    loadSettings();
+    renderCategoryNav();
+    renderShopProducts();
+    renderAdminProducts();
+    updateDashboardStats();
+    renderAdminOrders();
+    renderAdminCustomers();
+  }
+
+  function populateCategoryDropdowns() {
+    const newProdCat = document.getElementById("newProdCategory");
+    const adminFilter = document.getElementById("adminCategoryFilter");
+
+    CATEGORIES.forEach(cat => {
+      const opt1 = document.createElement("option");
+      opt1.value = cat;
+      opt1.textContent = cat;
+      newProdCat.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = cat;
+      opt2.textContent = cat;
+      adminFilter.appendChild(opt2);
+    });
+  }
+
+  function renderCategoryNav() {
+    const nav = document.getElementById("categoryNav");
+    nav.innerHTML = "";
+
+    const allTab = document.createElement("button");
+    allTab.className = `cat-tab ${activeCategory === "All" ? "active" : ""}`;
+    allTab.textContent = `All Products (${products.length})`;
+    allTab.onclick = () => selectCategory("All");
+    nav.appendChild(allTab);
+
+    CATEGORIES.forEach(cat => {
+      const count = products.filter(p => p.category === cat).length;
+      const btn = document.createElement("button");
+      btn.className = `cat-tab ${activeCategory === cat ? "active" : ""}`;
+      btn.textContent = `${cat} (${count})`;
+      btn.onclick = () => selectCategory(cat);
+      nav.appendChild(btn);
+    });
+  }
+
+  function selectCategory(category) {
+    activeCategory = category;
+    renderCategoryNav();
+    renderShopProducts();
+  }
+
+  function renderShopProducts() {
+    const grid = document.getElementById("productsGrid");
+    const title = document.getElementById("currentCategoryTitle");
+    const subtitle = document.getElementById("currentCategorySubtitle");
+    const countLabel = document.getElementById("categoryItemCount");
+    const query = document.getElementById("shopSearchInput").value.trim().toLowerCase();
+
+    let filtered = activeCategory === "All"
+      ? products
+      : products.filter(p => p.category === activeCategory);
+
+    if (query) {
+      filtered = filtered.filter(p =>
+        p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)
+      );
+    }
+
+    title.textContent = activeCategory === "All" ? "All Products" : `${activeCategory} Department`;
+    subtitle.textContent = activeCategory === "All"
+      ? "Browse available items across all departments"
+      : `Showing all ${activeCategory.toLowerCase()} brands & live stock availability`;
+    countLabel.textContent = `${filtered.length} product(s)`;
+
+    grid.innerHTML = "";
+    if (filtered.length === 0) {
+      grid.innerHTML = `<p style="color:var(--muted);">No matching products found in this category.</p>`;
+      return;
+    }
+
+    filtered.forEach(prod => {
+      const inCart = cart.find(c => c.productId === prod.id);
+      const qtyInCart = inCart ? inCart.qty : 0;
+      const remainingStock = prod.stock - qtyInCart;
+
+      let stockClass = "stock-in";
+      let stockText = `In Stock: ${prod.stock}`;
+      if (prod.stock === 0) {
+        stockClass = "stock-out";
+        stockText = "Out of Stock";
+      } else if (prod.stock <= 5) {
+        stockClass = "stock-low";
+        stockText = `Low Stock: ${prod.stock} left`;
+      }
+
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <div>
+          <div class="product-emoji">${prod.emoji || "📦"}</div>
+          <div class="product-cat-tag">${prod.category}</div>
+          <div class="product-title">${prod.name}</div>
+          <div class="product-price">K${prod.price.toFixed(2)}</div>
+          <span class="stock-badge ${stockClass}">${stockText}</span>
+        </div>
+        <button class="btn btn-primary" ${remainingStock <= 0 ? "disabled" : ""} onclick="addToCart(${prod.id})">
+          ${prod.stock === 0 ? "Sold Out" : (remainingStock <= 0 ? "Max Stock in Cart" : "Add to Cart")}
+        </button>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function addToCart(productId) {
+    const prod = products.find(p => p.id === productId);
+    if (!prod || prod.stock <= 0) return;
+
+    const existing = cart.find(c => c.productId === productId);
+    if (existing) {
+      if (existing.qty < prod.stock) {
+        existing.qty++;
+      }
+    } else {
+      cart.push({ productId, qty: 1 });
+    }
+    renderCart();
+    renderShopProducts();
+  }
+
+  function updateCartQty(productId, delta) {
+    const prod = products.find(p => p.id === productId);
+    const idx = cart.findIndex(c => c.productId === productId);
+    if (idx === -1) return;
+
+    const newQty = cart[idx].qty + delta;
+    if (newQty <= 0) {
+      cart.splice(idx, 1);
+    } else if (newQty <= prod.stock) {
+      cart[idx].qty = newQty;
+    }
+    renderCart();
+    renderShopProducts();
+  }
+
+  function renderCart() {
+    const container = document.getElementById("cartItems");
+    const totalEl = document.getElementById("cartTotal");
+    const submitBtn = document.getElementById("submitOrderBtn");
+
+    if (cart.length === 0) {
+      container.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Your cart is empty. Add a product to begin.</p>`;
+      totalEl.textContent = "K0.00";
+      submitBtn.disabled = true;
+      return;
+    }
+
+    let total = 0;
+    container.innerHTML = "";
+
+    cart.forEach(item => {
+      const prod = products.find(p => p.id === item.productId);
+      if (!prod) return;
+      const lineTotal = prod.price * item.qty;
+      total += lineTotal;
+
+      const row = document.createElement("div");
+      row.className = "cart-item";
+      row.innerHTML = `
+        <div>
+          <strong>${prod.name}</strong><br/>
+          <span style="color:var(--muted); font-size:0.8rem;">K${prod.price.toFixed(2)} × ${item.qty}</span>
+        </div>
+        <div class="cart-controls">
+          <button type="button" class="btn btn-sm btn-outline" onclick="updateCartQty(${prod.id}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button type="button" class="btn btn-sm btn-outline" onclick="updateCartQty(${prod.id}, 1)" ${item.qty >= prod.stock ? "disabled" : ""}>+</button>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+
+    totalEl.textContent = `K${total.toFixed(2)}`;
+    submitBtn.disabled = false;
+  }
+
+  function submitOrder(e) {
+    e.preventDefault();
+    if (cart.length === 0) return;
+
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const message = document.getElementById("custMessage").value.trim();
+    const method = document.querySelector('input[name="payMethod"]:checked').value;
+    const shareLoc = document.getElementById("shareLocation").checked;
+
+    let orderTotal = 0;
+    const itemSummaries = [];
+
+    cart.forEach(item => {
+      const prod = products.find(p => p.id === item.productId);
+      if (prod) {
+        prod.stock = Math.max(0, prod.stock - item.qty);
+        orderTotal += prod.price * item.qty;
+        itemSummaries.push(`${item.qty}× ${prod.name}`);
+      }
+    });
+
+    const ref = "KP-" + Math.floor(100000 + Math.random() * 900000);
+    const custId = "CUST-" + phone.replace(/\D/g, "").slice(-4);
+
+    orders.unshift({
+      ref,
+      custId,
+      name,
+      phone,
+      items: itemSummaries.join(", "),
+      method,
+      amount: orderTotal,
+      state: "Pending verification"
+    });
+
+    if (!customers[phone]) {
+      customers[phone] = { id: custId, name, phone, count: 0, message: "", location: "" };
+    }
+    customers[phone].count += 1;
+    customers[phone].message = message || "—";
+    customers[phone].location = shareLoc ? "Shared (GPS Ready)" : "Declined";
+
+    persistState();
+
+    cart = [];
+    document.getElementById("checkoutForm").reset();
+    renderCart();
+    renderShopProducts();
+    renderAdminProducts();
+    updateDashboardStats();
+    renderAdminOrders();
+    renderAdminCustomers();
+
+    alert(`Order ${ref} submitted for K${orderTotal.toFixed(2)}! Stock levels have been updated.`);
+  }
+
+  function addNewProduct(e) {
+    e.preventDefault();
+    const category = document.getElementById("newProdCategory").value;
+    const name = document.getElementById("newProdName").value.trim();
+    const price = parseFloat(document.getElementById("newProdPrice").value);
+    const stock = parseInt(document.getElementById("newProdStock").value, 10);
+    const emoji = document.getElementById("newProdEmoji").value.trim() || "📦";
+
+    const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+    products.push({ id: newId, category, name, price, stock, emoji });
+    persistState();
+
+    e.target.reset();
+    renderCategoryNav();
+    renderShopProducts();
+    renderAdminProducts();
+    alert(`Added "${name}" to ${category} with ${stock} in stock.`);
+  }
+
+  function adjustStock(productId, delta) {
+    const prod = products.find(p => p.id === productId);
+    if (!prod) return;
+    prod.stock = Math.max(0, prod.stock + delta);
+    persistState();
+    renderAdminProducts();
+    renderShopProducts();
+  }
+
+  function setExactStock(productId) {
+    const prod = products.find(p => p.id === productId);
+    if (!prod) return;
+    const val = prompt(`Enter new stock quantity for ${prod.name}:`, prod.stock);
+    if (val !== null && !isNaN(val) && parseInt(val, 10) >= 0) {
+      prod.stock = parseInt(val, 10);
+      persistState();
+      renderAdminProducts();
+      renderShopProducts();
+    }
+  }
+
+  function deleteProduct(productId) {
+    const prod = products.find(p => p.id === productId);
+    if (!prod) return;
+    if (confirm(`Remove "${prod.name}" from the store?`)) {
+      products = products.filter(p => p.id !== productId);
+      cart = cart.filter(c => c.productId !== productId);
+      persistState();
+      renderCategoryNav();
+      renderCart();
+      renderShopProducts();
+      renderAdminProducts();
+    }
+  }
+
+  function renderAdminProducts() {
+    const tbody = document.getElementById("adminProductsTable");
+    const filter = document.getElementById("adminCategoryFilter").value;
+
+    const list = filter === "All" ? products : products.filter(p => p.category === filter);
+    tbody.innerHTML = "";
+
+    list.forEach(prod => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${prod.emoji} <strong>${prod.name}</strong></td>
+        <td>${prod.category}</td>
+        <td>K${prod.price.toFixed(2)}</td>
+        <td><strong>${prod.stock}</strong></td>
+        <td style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outline" onclick="adjustStock(${prod.id}, -1)">-1</button>
+          <button class="btn btn-sm btn-outline" onclick="adjustStock(${prod.id}, 1)">+1</button>
+          <button class="btn btn-sm btn-outline" onclick="adjustStock(${prod.id}, 10)">+10</button>
+          <button class="btn btn-sm btn-outline" onclick="setExactStock(${prod.id})">Set</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteProduct(${prod.id})">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function verifyOrder(ref) {
+    const ord = orders.find(o => o.ref === ref);
+    if (ord) {
+      ord.state = "Verified";
+      persistState();
+      updateDashboardStats();
+      renderAdminOrders();
+    }
+  }
+
+  function renderAdminOrders() {
+    const tbody = document.getElementById("adminOrdersTable");
+    if (orders.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); text-align:center;">No orders submitted yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = "";
+
+    orders.forEach(ord => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${ord.ref}</strong></td>
+        <td>${ord.name}<br/><span style="font-size:0.78rem; color:var(--muted);">${ord.phone}</span></td>
+        <td>${ord.items}</td>
+        <td>${ord.method}</td>
+        <td><strong>K${ord.amount.toFixed(2)}</strong></td>
+        <td>${ord.state}</td>
+        <td>
+          ${ord.state !== "Verified"
+            ? `<button class="btn btn-sm btn-primary" style="width:auto;" onclick="verifyOrder('${ord.ref}')">Verify Receipt</button>`
+            : `<span style="color:var(--success); font-weight:600;">✓ Paid</span>`}
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAdminCustomers() {
+    const tbody = document.getElementById("adminCustomersTable");
+    const list = Object.values(customers);
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">No customer records yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = "";
+
+    list.forEach(c => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${c.id}</td>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.phone}</td>
+        <td>${c.count}</td>
+        <td>${c.message}</td>
+        <td>${c.location}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateDashboardStats() {
+    const totalOrders = orders.length;
+    const verifiedList = orders.filter(o => o.state === "Verified");
+    const pendingCount = totalOrders - verifiedList.length;
+    const verifiedSum = verifiedList.reduce((sum, o) => sum + o.amount, 0);
+
+    document.getElementById("statOrders").textContent = totalOrders;
+    document.getElementById("statPending").textContent = pendingCount;
+    document.getElementById("statVerified").textContent = verifiedList.length;
+    document.getElementById("statTotalKina").textContent = `K${verifiedSum.toFixed(2)}`;
+  }
+
+  function saveSettings() {
+    const settings = {
+      bizName: document.getElementById("bizName").value,
+      bspAccount: document.getElementById("bspAccount").value,
+      ownerSms: document.getElementById("ownerSms").value,
+      waNumber: document.getElementById("waNumber").value
+    };
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+    alert("Business settings saved in browser storage.");
+  }
+
+  function loadSettings() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS));
+    if (!saved) return;
+    if (saved.bizName) document.getElementById("bizName").value = saved.bizName;
+    if (saved.bspAccount) document.getElementById("bspAccount").value = saved.bspAccount;
+    if (saved.ownerSms) document.getElementById("ownerSms").value = saved.ownerSms;
+    if (saved.waNumber) document.getElementById("waNumber").value = saved.waNumber;
+  }
+
+  function resetDemoData() {
+    if (confirm("Reset all stock counts, added products, and orders back to defaults?")) {
+      localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
+      localStorage.removeItem(STORAGE_KEYS.ORDERS);
+      localStorage.removeItem(STORAGE_KEYS.CUSTOMERS);
+      products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      orders = [];
+      customers = {};
+      cart = [];
+      renderCategoryNav();
+      renderCart();
+      renderShopProducts();
+      renderAdminProducts();
+      updateDashboardStats();
+      renderAdminOrders();
+      renderAdminCustomers();
+    }
+  }
+
+  function switchMainView(view) {
+    document.getElementById("shopView").classList.toggle("hidden", view !== "shop");
+    document.getElementById("ownerView").classList.toggle("hidden", view !== "owner");
+    document.getElementById("btnShopView").classList.toggle("active", view === "shop");
+    document.getElementById("btnOwnerView").classList.toggle("active", view === "owner");
+  }
+
+  function switchAdminTab(tabName, btnEl) {
+    document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+
+    document.getElementById("adminTabProducts").classList.toggle("hidden", tabName !== "products");
+    document.getElementById("adminTabPayments").classList.toggle("hidden", tabName !== "payments");
+    document.getElementById("adminTabCustomers").classList.toggle("hidden", tabName !== "customers");
+    document.getElementById("adminTabSettings").classList.toggle("hidden", tabName !== "settings");
+  }
+
+  init();
+</script>
+</body>
+</html>
